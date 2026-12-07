@@ -1,0 +1,4 @@
+# run data (status, stock history, log) is created on your own PC
+data/
+__pycache__/
+*.pyc

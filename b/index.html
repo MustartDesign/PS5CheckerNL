@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS5 Checker</title>
+<link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%236b7280'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4f6fb; --surface: #ffffff; --surface-2: #eef1f8; --text: #111827; --muted: #5b6475;
+    --border: #dde2ee; --accent: #0070d1; --accent-text: #ffffff;
+    --ok: #12a150; --ok-soft: #e3f7ec; --bad: #c2410c; --bad-soft: #fdeee6; --unk: #6b7280; --unk-soft: #eceef2;
+    --warn: #92400e; --warn-soft: #fef3c7; --shadow: 0 1px 2px rgba(17,24,39,.06), 0 4px 16px rgba(17,24,39,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1020; --surface: #141a2e; --surface-2: #1b2340; --text: #e8ecf6; --muted: #9aa4bd;
+      --border: #263052; --accent: #2b8cff; --accent-text: #ffffff;
+      --ok: #34d17a; --ok-soft: #0f2e1f; --bad: #fb8b5a; --bad-soft: #321b12; --unk: #9aa4bd; --unk-soft: #20273d;
+      --warn: #fcd34d; --warn-soft: #3a2c0b; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1880px; margin: 0 auto; padding: 14px 16px 24px; }
+  header { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  h1 small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .btn { font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 11px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button.on { border-color: var(--ok); color: var(--ok); }
+  .summary { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 5px 12px; display: flex; align-items: baseline; gap: 6px; }
+  .stat b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .stat.in b { color: var(--ok); } .stat.out b { color: var(--bad); } .stat.unk b { color: var(--unk); }
+  .banner { border-radius: 10px; padding: 8px 14px; margin-bottom: 12px; display: none; }
+  .banner.show { display: block; }
+  .banner.warn { background: var(--warn-soft); color: var(--warn); }
+  .banner.good { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(175px, calc(50% - 5px)), 1fr)); gap: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); color: inherit; text-decoration: none; transition: border-color .15s; }
+  .card:hover { border-color: var(--accent); }
+  .card.in { border: 2px solid var(--ok); }
+  .card .img { background: #fff; height: 128px; display: flex; align-items: center; justify-content: center; position: relative; padding: 4px; }
+  .card .img img { width: 100%; height: 100%; object-fit: contain; }
+  .card.out .img img { opacity: .55; filter: grayscale(.5); }
+  .badge { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .badge svg { width: 13px; height: 13px; }
+  .badge.in { background: var(--ok); } .badge.out { background: var(--bad); } .badge.unknown { background: var(--unk); }
+  .card .body { padding: 7px 9px 9px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .card h3 { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .row { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .price { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .price { font-size: 13px; }
+  .state { font-size: 11.5px; border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .state.in { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .state.out { background: var(--bad-soft); color: var(--bad); }
+  .state.unknown { background: var(--unk-soft); color: var(--unk); }
+  .empty { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; padding: 32px 20px; text-align: center; color: var(--muted); }
+  .empty code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; color: var(--text); }
+  footer { margin-top: 14px; color: var(--muted); font-size: 12px; }
+  footer a { color: var(--accent); }
+
+  /* Stock history */
+  .history { margin-top: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+  .history-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .history h2 { margin: 0; font-size: 15px; }
+  .history-head span { color: var(--muted); font-size: 12px; }
+  .history-empty { padding: 14px; color: var(--muted); }
+  .table-scroll { overflow-x: auto; }
+  .history table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .history th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 7px 14px; background: var(--surface-2); white-space: nowrap; }
+  .history td { padding: 7px 14px; border-top: 1px solid var(--border); vertical-align: middle; }
+  .history td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .history .prod { display: flex; align-items: center; gap: 10px; min-width: 260px; }
+  .history .prod img { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 6px; flex: none; }
+  .history .prod a { color: inherit; text-decoration: none; }
+  .history .prod a:hover { color: var(--accent); text-decoration: underline; }
+  .pill { font-size: 11.5px; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+  .pill.live { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .pill.gone { background: var(--surface-2); color: var(--muted); }
+
+  /* Popup */
+  .overlay { position: fixed; inset: 0; background: rgba(5,10,25,.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .overlay.show { display: flex; }
+  .modal { background: var(--surface); color: var(--text); border-radius: 18px; max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; padding: 22px; border: 3px solid var(--ok); box-shadow: 0 20px 60px rgba(0,0,0,.4); animation: pop .35s ease-out; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h2 { margin: 0 0 4px; font-size: 22px; color: var(--ok); }
+  .modal p { margin: 0 0 14px; color: var(--muted); }
+  .hit { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+  .hit img { width: 72px; height: 72px; object-fit: contain; background: #fff; border-radius: 8px; flex: none; }
+  .hit div { flex: 1; min-width: 0; }
+  .hit b { display: block; font-size: 14px; }
+  .modal .actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+  @media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
+  .group-title{grid-column:1/-1;margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--muted,#6b7280);text-transform:uppercase;letter-spacing:.04em;border-top:1px solid rgba(127,127,127,.25);padding-top:12px}
+  .card .refresh { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .refresh.quick { color: var(--warn); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>PS5 Checker <small>PlayStation Direct Netherlands (playstation.com/nl-nl): PS5 consoles &amp; bundles</small></h1>
+    <div class="summary">
+      <div class="stat in"><b id="cIn">–</b><span>In stock</span></div>
+      <div class="stat out"><b id="cOut">–</b><span>Not available</span></div>
+      <div class="stat unk"><b id="cUnk">–</b><span>Unknown</span></div>
+      <div class="stat"><b id="cAgo">–</b><span id="cNext">Last check</span></div>
+    </div>
+    <div class="controls">
+      <button id="soundBtn" type="button" title="Sound turns on by itself at your first click or key press on this page">🔇 Sound: click page</button>
+      <button id="testBtn" type="button">Test alert</button>
+      <a class="btn" href="https://www.playstation.com/nl-nl/consoles/ps5/shop-all/" target="_blank" rel="noopener">Open shop ↗</a>
+    </div>
+  </header>
+
+  <div id="goodBanner" class="banner good"></div>
+  <div id="warnBanner" class="banner warn"></div>
+  <div id="soundHint" class="banner warn">🔇 Sound is still off: click anywhere on this page once and it stays on (browsers block sound until you click a page). The checker's console window beeps regardless.</div>
+
+  <div id="grid" class="grid"></div>
+
+  <section class="history" aria-labelledby="histTitle">
+    <div class="history-head">
+      <h2 id="histTitle">Stock history</h2>
+      <span id="histMeta"></span>
+    </div>
+    <div id="histBody"><div class="history-empty">Waiting for data…</div></div>
+  </section>
+
+  <footer>
+    The page reloads its data every 10 seconds. The checking itself is done by <code>checker.py</code> (started via <code>start.bat</code>), which must keep running: Version B: all consoles in the shop are checked in one round every 5 minutes.
+    Log: <code>data/checker.log</code>
+  </footer>
+</div>
+
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+  <div class="modal">
+    <h2 id="popTitle">🎮 PS5 back in stock!</h2>
+    <p>Be quick. Stock usually sells out in minutes.</p>
+    <div id="hits"></div>
+    <div class="actions"><button id="closeBtn" type="button">Close</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const REFRESH_MS = 10 * 1000;
+  const ICONS = {
+    in: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    unknown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3M12 18h.01"/></svg>'
+  };
+  const LABEL = { in: 'In stock: buy now!', out: 'Not available to buy', unknown: 'Unknown' };
+  const SHORT = { in: 'In stock!', out: 'Not available', unknown: 'Unknown' };
+  const $ = id => document.getElementById(id);
+
+  // ---- per-viewer storage (dismissed alerts) ----
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  let dismissed = new Set(store.get('ps5-dismissed', []));
+
+  // ---- sound ----
+  let audioCtx = null;
+  function enableSound() {
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
+    $('soundBtn').textContent = '🔊 Sound on';
+    $('soundBtn').classList.add('on');
+  }
+  function chime() {
+    if (!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    [988, 1319, 1568, 988, 1319, 1568].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      const t = t0 + i * 0.18;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.17);
+    });
+  }
+  $('soundBtn').addEventListener('click', () => { enableSound(); chime(); });
+
+  // Sound on by default: start it right away if the browser allows it, otherwise at the first click or key
+  // press anywhere on the page (browsers don't allow sound before that).
+  function unlockSound() {
+    enableSound();
+    $('soundHint').classList.remove('show');
+    ['pointerdown', 'keydown'].forEach(ev => document.removeEventListener(ev, unlockSound, true));
+  }
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, unlockSound, true));
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume().catch(() => {}); } catch {}
+  setTimeout(() => {
+    if (audioCtx && audioCtx.state === 'running') unlockSound();
+    else $('soundHint').classList.add('show');
+  }, 400);
+
+  // ---- title / favicon alert ----
+  let flashTimer = null;
+  function setFavicon(color) {
+    $('favicon').href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='${color}'/></svg>`);
+  }
+  function flashTitle(on) {
+    clearInterval(flashTimer);
+    if (!on) { document.title = 'PS5 Checker'; return; }
+    let t = false;
+    flashTimer = setInterval(() => { t = !t; document.title = t ? '🟢 PS5 IN STOCK!' : 'PS5 Checker'; }, 900);
+  }
+
+  // ---- helpers ----
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function ago(ms) {
+    const s = Math.round(ms / 1000);
+    if (s < 60) return s + 's ago';
+    const m = Math.round(s / 60);
+    return m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago';
+  }
+
+  const every = s => s < 60 ? s + ' s' : Math.round(s / 60) + ' min';
+
+  // ---- render ----
+  let data = null, nextAt = Date.now() + REFRESH_MS;
+
+  function render() {
+    const grid = $('grid');
+    if (!data) {
+      grid.innerHTML = `<div class="empty">No data yet. Start <code>start.bat</code> in this folder; the first check takes a few seconds.<br>This page picks it up automatically.</div>`;
+      ['cIn', 'cOut', 'cUnk'].forEach(id => $(id).textContent = '–');
+      $('warnBanner').classList.remove('show');
+      $('goodBanner').classList.remove('show');
+      renderHistory(null);
+      return;
+    }
+    const products = data.products || [];
+    const count = st => products.filter(p => p.status === st).length;
+    $('cIn').textContent = count('in');
+    $('cOut').textContent = count('out');
+    $('cUnk').textContent = count('unknown');
+
+    const card = p => `
+      <a class="card ${esc(p.status)}" href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.name + ' · ' + (p.status === 'unknown' ? (p.detail || LABEL.unknown) : (LABEL[p.status] || p.status)) + (p.checkEvery ? ' · checked every ' + every(p.checkEvery) : '') + ' · open on PlayStation.com')}">
+        <div class="img">
+          ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}
+          <span class="badge ${esc(p.status)}">${ICONS[p.status] || ICONS.unknown}</span>
+        </div>
+        <div class="body">
+          <h3>${esc(p.name)}</h3>
+          ${p.checkEvery ? `<div class="refresh${p.checkEvery < 60 ? ' quick' : ''}">↻ every ${every(p.checkEvery)} · <span class="checked" data-at="${esc(p.checkedAt || '')}">${p.checkedAt ? ago(Date.now() - new Date(p.checkedAt).getTime()) : '–'}</span></div>` : ''}
+          <div class="row">
+            <span class="price">${esc(p.price)}</span>
+            <span class="state ${esc(p.status)}">${esc(SHORT[p.status] || p.status)}</span>
+          </div>
+        </div>
+      </a>`;
+    const watched = products.filter(p => p.group !== 'shop'), others = products.filter(p => p.group === 'shop');
+    grid.innerHTML = products.length
+      ? watched.map(card).join('')
+        + (others.length ? `<div class="group-title">Other consoles in the shop · checked every ${every(others[0].checkEvery || 900)}</div>` + others.map(card).join('') : '')
+      : `<div class="empty">The checker ran but found no products.</div>`;
+
+    // banners
+    const warn = [];
+    if (!data.ok) warn.push('Last check failed: ' + esc(data.error));
+    const age = Date.now() - new Date(data.checkedAt).getTime();
+    if (age > 3 * (data.intervalSeconds || 60) * 1000) warn.push(`The checker doesn't seem to be running (last check ${ago(age)}). Start <code>start.bat</code>.`);
+    $('warnBanner').innerHTML = warn.join('<br>');
+    $('warnBanner').classList.toggle('show', warn.length > 0);
+
+    const inStock = products.filter(p => p.status === 'in');
+    $('goodBanner').textContent = inStock.length ? `🎉 ${inStock.length} PS5 item(s) available right now!` : '';
+    $('goodBanner').classList.toggle('show', inStock.length > 0);
+    setFavicon(inStock.length ? '#12a150' : (data.ok ? '#c2410c' : '#6b7280'));
+    flashTitle(inStock.length > 0);
+
+    // forget dismissals for items that went out of stock again, so a restock alerts again
+    const inIds = new Set(inStock.map(p => p.id));
+    dismissed = new Set([...dismissed].filter(id => inIds.has(id)));
+    store.set('ps5-dismissed', [...dismissed]);
+
+    const fresh = inStock.filter(p => !dismissed.has(p.id));
+    if (fresh.length) showPopup(fresh);
+    renderHistory(data.history);
+    tick();
+  }
+
+  // ---- stock history ----
+  const fmtTime = iso => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  function fmtDuration(ms) {
+    if (ms < 90000) return Math.max(1, Math.round(ms / 1000)) + ' s';
+    const m = Math.round(ms / 60000);
+    if (m < 60) return m + ' min';
+    const h = Math.floor(m / 60);
+    return h < 24 ? `${h} h ${m % 60} min` : `${Math.floor(h / 24)} d ${h % 24} h`;
+  }
+  function renderHistory(h) {
+    if (!h) {
+      $('histMeta').textContent = '';
+      $('histBody').innerHTML = '<div class="history-empty">No history yet. It appears after the checker\'s next round.</div>';
+      return;
+    }
+    const events = h.events || [];
+    $('histMeta').textContent = `Tracking since ${fmtTime(h.since)} · ${h.total || 0} time(s) something was in stock`
+      + (h.total > events.length ? ` · showing newest ${events.length}` : '');
+    if (!events.length) {
+      $('histBody').innerHTML = '<div class="history-empty">Nothing has been in stock yet. Every time a console comes into stock, even briefly, it is listed here with how long it lasted.</div>';
+      return;
+    }
+    const rows = events.map(e => {
+      const start = new Date(e.start).getTime();
+      const roundMs = (e.checkEvery || data.normalIntervalSeconds || data.intervalSeconds || 60) * 1000;
+      let until, dur;
+      if (e.end) {
+        const ms = new Date(e.end).getTime() - start;
+        until = fmtTime(e.end);
+        // only seen in stock in one round: it lasted somewhere between a moment and one round
+        dur = (e.lastSeenIn === e.start && ms <= roundMs * 1.6) ? `< ${fmtDuration(ms)}` : `~${fmtDuration(ms)}`;
+      } else {
+        until = '<span class="pill live">Still in stock</span>';
+        dur = `${fmtDuration(Date.now() - start)} so far`;
+      }
+      return `<tr>
+        <td><div class="prod">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ''}<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a></div></td>
+        <td class="num">${esc(fmtTime(e.start))}</td>
+        <td class="num">${e.end ? esc(until) : until}</td>
+        <td class="num">${esc(dur)}</td>
+        <td class="num">${esc(e.price)}</td>
+      </tr>`;
+    }).join('');
+    $('histBody').innerHTML = `<div class="table-scroll"><table>
+      <thead><tr><th>Product</th><th>In stock from</th><th>Until</th><th>Duration</th><th>Price</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  function showPopup(items) {
+    $('hits').innerHTML = items.map(p => `
+      <div class="hit">
+        ${p.image ? `<img src="${esc(p.image)}" alt="">` : ''}
+        <div><b>${esc(p.name)}</b><span class="price">${esc(p.price)}</span></div>
+        <a class="btn primary" href="${esc(p.url)}" target="_blank" rel="noopener">Buy ↗</a>
+      </div>`).join('');
+    $('overlay').dataset.ids = JSON.stringify(items.map(p => p.id));
+    $('overlay').classList.add('show');
+    chime();
+  }
+  function closePopup() {
+    const ov = $('overlay');
+    try { JSON.parse(ov.dataset.ids || '[]').forEach(id => dismissed.add(id)); } catch {}
+    store.set('ps5-dismissed', [...dismissed]);
+    ov.classList.remove('show');
+  }
+  $('closeBtn').addEventListener('click', closePopup);
+  $('overlay').addEventListener('click', e => { if (e.target === e.currentTarget) closePopup(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+
+  $('testBtn').addEventListener('click', () => {
+    enableSound();
+    const sample = (data && data.products && data.products[0]) || { id: 'test', name: 'PlayStation®5 console (test)', price: '€0,00', url: '#', image: '' };
+    $('hits').innerHTML = '';
+    showPopup([{ ...sample, id: '__test__' }]);
+  });
+
+  // ---- countdown ----
+  function tick() {
+    if (data) $('cAgo').textContent = ago(Date.now() - new Date(data.checkedAt).getTime());
+    document.querySelectorAll('.card .checked[data-at]').forEach(el => {
+      if (el.dataset.at) el.textContent = ago(Date.now() - new Date(el.dataset.at).getTime());
+    });
+    $('cNext').textContent = 'Last check · refresh in ' + Math.max(0, Math.ceil((nextAt - Date.now()) / 1000)) + 's';
+  }
+  setInterval(tick, 1000);
+
+  // ---- load data/status.js (a script tag works from file://, fetch() doesn't) ----
+  function load() {
+    nextAt = Date.now() + REFRESH_MS;
+    const s = document.createElement('script');
+    s.src = 'data/status.js?t=' + Date.now();
+    s.charset = 'utf-8';
+    s.onload = () => { s.remove(); data = window.PS5_STATUS || null; render(); };
+    s.onerror = () => { s.remove(); if (!data) render(); };
+    document.head.appendChild(s);
+  }
+  load();
+  setInterval(load, REFRESH_MS);
+})();
+</script>
+</body>
+</html>
