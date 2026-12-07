@@ -1,4 +1,4 @@
-"""PS5-Checker v1.4 B: watches PS5 stock on playstation.com (nl-nl) with an invisible Edge browser.
+"""PS5-Checker v1.5 B: watches PS5 stock on playstation.com (nl-nl) with an invisible Edge browser.
 
 VERSION B: one round of ALL consoles in the shop every 5 minutes (defaults: --all --interval 300
 --fast-interval 0 --shop-interval 0). The checks below can still be turned on with those options.
@@ -460,7 +460,7 @@ async def run(args):
     rest = "all consoles in the shop" if args.all else f"{len(watch) - len(fast)} other products"
     first = f"{', '.join(p['name'] for p in fast)} every {args.fast_interval} s; " if fast else ""
     shop = f"; all other shop consoles every {args.shop_interval // 60} min" if args.shop_interval > 0 and not args.all else ""
-    log(f"PS5-Checker v1.4 B started: {first}{rest} every {args.interval} s{shop}. "
+    log(f"PS5-Checker v1.5 B started: {first}{rest} every {args.interval} s{shop}. "
         f"{'Visible' if args.show else 'Invisible'} Edge, auto-open {'off' if args.no_open else 'on'}. "
         "Open index.html to see the results. Ctrl+C to stop.")
     async with async_playwright() as pw:

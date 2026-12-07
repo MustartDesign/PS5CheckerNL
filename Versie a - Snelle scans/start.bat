@@ -1,8 +1,8 @@
 @echo off
-rem PS5-Checker v1.4 B: opens the status page; checks ALL consoles in the shop in one round every 5 min.
+rem PS5-Checker v1.5 A: opens the status page; checks the consoles marked "fast" in watchlist.json (refurbished PS5 Pro, digital edition slim, PS5 Console 1 TB) every 30 s, the other consoles in watchlist.json every 1 min, and all other shop consoles every 15 min.
 rem Keep this window open; close it (or Ctrl+C) to stop checking.
 rem If the site blocks the invisible browser, add --show to the python line below.
-rem Change --interval below to check faster/slower (seconds; 300 = 5 min).
+rem Change the numbers below to check faster/slower (seconds). Use --all instead of the watch list to check every PS5 product in the shop (slower).
 cd /d "%~dp0"
 rem Check for Python, and install Playwright automatically the first time.
 where python >nul 2>nul || (
@@ -19,5 +19,5 @@ python -c "import playwright" >nul 2>nul || (
   )
 )
 start "" "%~dp0index.html"
-python "%~dp0checker.py" --all --interval 300 --fast-interval 0 --shop-interval 0
+python "%~dp0checker.py" --fast-interval 30 --interval 60 --shop-interval 900
 pause

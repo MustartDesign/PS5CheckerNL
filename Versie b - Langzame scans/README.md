@@ -1,4 +1,4 @@
-# PS5 Checker – versie B
+# PS5 Checker – versie B: langzame scans
 
 Checkt alle PS5-consoles in de winkel één keer per 5 minuten.
 

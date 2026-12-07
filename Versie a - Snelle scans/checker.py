@@ -1,7 +1,7 @@
-"""PS5-Checker v1.4 A: watches PS5 stock on playstation.com (nl-nl) with an invisible Edge browser.
+"""PS5-Checker v1.5 A: watches PS5 stock on playstation.com (nl-nl) with an invisible Edge browser.
 
 Three checks run side by side:
-  * FAST: products marked "fast": true in watchlist.json (the refurbished PS5 Pro) keep their own
+  * FAST: products marked "fast": true in watchlist.json (refurbished PS5 Pro, digital edition slim, PS5 Console 1 TB) keep their own
     page open, which is reloaded every --fast-interval seconds (default 30).
   * NORMAL: the other products in watchlist.json are checked every --interval seconds (default 60),
     3 pages at a time. With --all the whole shop-all page is scanned instead.
@@ -321,10 +321,14 @@ class Checker:
     # ---- FAST: keep the page open and reload it ----
     async def fast_loop(self, products):
         if products:
-            await asyncio.gather(*(self.fast_one(p) for p in products))
+            # spread the fast products over the interval, so their pages don't all load at the same moment
+            step = 0 if self.args.once else self.args.fast_interval / len(products)
+            await asyncio.gather(*(self.fast_one(p, i * step) for i, p in enumerate(products)))
 
-    async def fast_one(self, product):
+    async def fast_one(self, product, delay=0):
         args = self.args
+        if delay:
+            await asyncio.sleep(delay)
         context = page = None
         loaded = False
         fails = 0
@@ -457,7 +461,7 @@ async def run(args):
     rest = "all consoles in the shop" if args.all else f"{len(watch) - len(fast)} other products"
     first = f"{', '.join(p['name'] for p in fast)} every {args.fast_interval} s; " if fast else ""
     shop = f"; all other shop consoles every {args.shop_interval // 60} min" if args.shop_interval > 0 and not args.all else ""
-    log(f"PS5-Checker v1.4 A started: {first}{rest} every {args.interval} s{shop}. "
+    log(f"PS5-Checker v1.5 A started: {first}{rest} every {args.interval} s{shop}. "
         f"{'Visible' if args.show else 'Invisible'} Edge, auto-open {'off' if args.no_open else 'on'}. "
         "Open index.html to see the results. Ctrl+C to stop.")
     async with async_playwright() as pw:
