@@ -1,6 +1,6 @@
 # PS5 Checker – version A
 
-Checks the refurbished PS5 Pro every 30 s, the other consoles in `watchlist.json` every 2 min, and every other console in the shop every 15 min.
+Checks the refurbished PS5 Pro every 30 s, the other consoles in `watchlist.json` every 1 min, and every other console in the shop every 15 min.
 
 **Start:** double-click `start.bat` and keep the console window open. Click the status page once to turn on sound.
 

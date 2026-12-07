@@ -1,9 +1,9 @@
-"""PS5-Checker v1.3 A: watches PS5 stock on playstation.com (nl-nl) with an invisible Edge browser.
+"""PS5-Checker v1.4 A: watches PS5 stock on playstation.com (nl-nl) with an invisible Edge browser.
 
 Three checks run side by side:
   * FAST: products marked "fast": true in watchlist.json (the refurbished PS5 Pro) keep their own
     page open, which is reloaded every --fast-interval seconds (default 30).
-  * NORMAL: the other products in watchlist.json are checked every --interval seconds (default 120),
+  * NORMAL: the other products in watchlist.json are checked every --interval seconds (default 60),
     3 pages at a time. With --all the whole shop-all page is scanned instead.
   * SHOP: every --shop-interval seconds (default 900 = 15 min) the whole shop-all page is scanned and
     every console NOT in watchlist.json is checked too (the watched ones are already covered above).
@@ -13,7 +13,7 @@ bought. The moment a product is seen in stock its page opens in your default bro
 period) and the console beeps. In-stock periods go to data/history.json; data/status.js (status +
 history) is rewritten after every check and read by index.html.
 
-Usage:  python checker.py [--fast-interval 30] [--interval 120] [--shop-interval 900] [--once] [--show] [--parallel 3] [--no-open] [--all]
+Usage:  python checker.py [--fast-interval 30] [--interval 60] [--shop-interval 900] [--once] [--show] [--parallel 3] [--no-open] [--all]
   --show      uses a visible Edge window, in case the site blocks the invisible one.
   --no-open   don't open product pages automatically.
   --all       check every PS5 product in the shop in the normal round (slower).
@@ -457,7 +457,7 @@ async def run(args):
     rest = "all consoles in the shop" if args.all else f"{len(watch) - len(fast)} other products"
     first = f"{', '.join(p['name'] for p in fast)} every {args.fast_interval} s; " if fast else ""
     shop = f"; all other shop consoles every {args.shop_interval // 60} min" if args.shop_interval > 0 and not args.all else ""
-    log(f"PS5-Checker v1.3 A started: {first}{rest} every {args.interval} s{shop}. "
+    log(f"PS5-Checker v1.4 A started: {first}{rest} every {args.interval} s{shop}. "
         f"{'Visible' if args.show else 'Invisible'} Edge, auto-open {'off' if args.no_open else 'on'}. "
         "Open index.html to see the results. Ctrl+C to stop.")
     async with async_playwright() as pw:
@@ -472,7 +472,7 @@ async def run(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fast-interval", type=int, default=30, help='seconds between checks of the "fast" product(s) (0 = off)')
-    ap.add_argument("--interval", type=int, default=120, help="seconds between rounds of the other products")
+    ap.add_argument("--interval", type=int, default=60, help="seconds between rounds of the other products")
     ap.add_argument("--shop-interval", type=int, default=900,
                     help="seconds between checks of all shop consoles not on the watch list (0 = off)")
     ap.add_argument("--all", action="store_true", help="check every PS5 product in the shop, not just watchlist.json")

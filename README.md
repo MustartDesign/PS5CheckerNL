@@ -4,16 +4,13 @@ Watches the PS5 consoles on the Dutch PlayStation store ([playstation.com/nl-nl]
 
 ## What you need
 - Windows with Microsoft Edge
-- Python 3.10 or newer
+- Python 3.10 or newer ([download](https://www.python.org/downloads/); tick "Add python.exe to PATH" when installing)
 
-## Setup (once)
-```
-pip install -r requirements.txt
-```
+No other setup: the first time you run `start.bat` it installs what it needs (Playwright) by itself.
 
 ## Use
 1. Pick a version and double-click its `start.bat`:
-   - `a/`: checks the refurbished PS5 Pro every 30 s, the consoles in `watchlist.json` every 2 min, and all other consoles every 15 min.
+   - `a/`: checks the refurbished PS5 Pro every 30 s, the consoles in `watchlist.json` every 1 min, and all other consoles every 15 min.
    - `b/`: checks all consoles every 5 min.
 2. Keep the black console window open; it does the checking.
 3. The status page opens in your browser. Click it once to turn on sound.
@@ -27,10 +24,10 @@ Open `start.bat` in Notepad (right-click → Edit) and change the numbers on the
 
 **Version A** (`a/start.bat`):
 ```
-python "%~dp0checker.py" --fast-interval 30 --interval 120 --shop-interval 900
+python "%~dp0checker.py" --fast-interval 30 --interval 60 --shop-interval 900
 ```
 - `--fast-interval 30`: the console marked `"fast": true` in `watchlist.json` (the refurbished PS5 Pro), every 30 s
-- `--interval 120`: the other consoles in `watchlist.json`, every 2 min
+- `--interval 60`: the other consoles in `watchlist.json`, every 1 min
 - `--shop-interval 900`: all other consoles in the shop, every 15 min (`0` = off)
 
 **Version B** (`b/start.bat`):
