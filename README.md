@@ -1,41 +1,41 @@
 # PS5 Checker
 
-Watches the PS5 consoles on the Dutch PlayStation store ([playstation.com/nl-nl](https://www.playstation.com/nl-nl/consoles/ps5/shop-all/)) and alerts you when one is back in stock. It opens the product page in your browser, plays a sound and shows a popup.
+Houdt de PS5-consoles in de Nederlandse PlayStation-winkel in de gaten ([playstation.com/nl-nl](https://www.playstation.com/nl-nl/consoles/ps5/shop-all/)) en waarschuwt je zodra er een weer op voorraad is. De productpagina gaat dan direct open in je browser, je hoort een geluid en je ziet een pop-up.
 
-## What you need
-- Windows with Microsoft Edge
-- Python 3.10 or newer ([download](https://www.python.org/downloads/); tick "Add python.exe to PATH" when installing)
+## Wat je nodig hebt
+- Windows met Microsoft Edge
+- Python 3.10 of nieuwer ([downloaden](https://www.python.org/downloads/); vink bij het installeren "Add python.exe to PATH" aan)
 
-No other setup: the first time you run `start.bat` it installs what it needs (Playwright) by itself.
+Verder hoef je niets te installeren: de eerste keer dat je `start.bat` start, installeert hij zelf wat nodig is (Playwright).
 
-## Use
-1. Pick a version and double-click its `start.bat`:
-   - `a/`: checks the refurbished PS5 Pro every 30 s, the consoles in `watchlist.json` every 1 min, and all other consoles every 15 min.
-   - `b/`: checks all consoles every 5 min.
-2. Keep the black console window open; it does the checking.
-3. The status page opens in your browser. Click it once to turn on sound.
+## Gebruiken
+1. Kies een versie en dubbelklik op de `start.bat` in die map:
+   - `a/`: checkt de refurbished PS5 Pro elke 30 sec, de consoles in `watchlist.json` elke minuut en alle andere consoles elke 15 min.
+   - `b/`: checkt alle consoles elke 5 min.
+2. Laat het zwarte consolevenster open staan; dat doet het checken.
+3. De statuspagina opent in je browser. Klik er één keer op om het geluid aan te zetten.
 
-When a console comes into stock, its page opens in your browser right away. Be quick: stock is often gone within a minute.
+Komt er een console op voorraad, dan gaat de pagina meteen open in je browser. Wees snel: de voorraad is vaak binnen een minuut weer weg.
 
-To choose which consoles version A watches, edit `a/watchlist.json`.
+Welke consoles versie A in de gaten houdt, pas je aan in `a/watchlist.json`.
 
-## Change the refresh times
-Open `start.bat` in Notepad (right-click → Edit) and change the numbers on the `python` line. All numbers are in seconds. Restart `start.bat` afterwards.
+## Verversingstijden aanpassen
+Open `start.bat` in Kladblok (rechtsklik → Bewerken) en verander de getallen op de regel die met `python` begint. Alle getallen zijn in seconden. Start `start.bat` daarna opnieuw.
 
-**Version A** (`a/start.bat`):
+**Versie A** (`a/start.bat`):
 ```
 python "%~dp0checker.py" --fast-interval 30 --interval 60 --shop-interval 900
 ```
-- `--fast-interval 30`: the console marked `"fast": true` in `watchlist.json` (the refurbished PS5 Pro), every 30 s
-- `--interval 60`: the other consoles in `watchlist.json`, every 1 min
-- `--shop-interval 900`: all other consoles in the shop, every 15 min (`0` = off)
+- `--fast-interval 30`: de console met `"fast": true` in `watchlist.json` (de refurbished PS5 Pro), elke 30 sec
+- `--interval 60`: de andere consoles in `watchlist.json`, elke minuut
+- `--shop-interval 900`: alle andere consoles in de winkel, elke 15 min (`0` = uit)
 
-**Version B** (`b/start.bat`):
+**Versie B** (`b/start.bat`):
 ```
 python "%~dp0checker.py" --all --interval 300 --fast-interval 0 --shop-interval 0
 ```
-- `--interval 300`: all consoles, every 5 min. Leave the other options as they are.
+- `--interval 300`: alle consoles, elke 5 min. Laat de andere opties zoals ze zijn.
 
-Shorter times catch stock sooner, but if you go too low the site may start blocking the checks (tiles show "?").
+Kortere tijden zien voorraad eerder, maar als je te laag gaat kan de site de checks gaan blokkeren (de tegels tonen dan "?").
 
-Not affiliated with Sony. For personal use; please keep the check intervals reasonable.
+Niet verbonden aan Sony. Voor persoonlijk gebruik; houd de tijden tussen de checks redelijk.

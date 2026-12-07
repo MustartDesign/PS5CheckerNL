@@ -1,11 +1,11 @@
-# PS5 Checker – version A
+# PS5 Checker – versie A
 
-Checks the refurbished PS5 Pro every 30 s, the other consoles in `watchlist.json` every 1 min, and every other console in the shop every 15 min.
+Checkt de refurbished PS5 Pro elke 30 sec, de andere consoles in `watchlist.json` elke minuut en alle andere consoles in de winkel elke 15 min.
 
-**Start:** double-click `start.bat` and keep the console window open. Click the status page once to turn on sound.
+**Starten:** dubbelklik op `start.bat` en laat het consolevenster open staan. Klik één keer op de statuspagina om het geluid aan te zetten.
 
-**Change the list:** edit `watchlist.json`. A product with `"fast": true` is checked every 30 s.
+**Lijst aanpassen:** bewerk `watchlist.json`. Een product met `"fast": true` wordt elke 30 sec gecheckt.
 
-**Change the timing:** edit the numbers in `start.bat` (in seconds).
+**Tijden aanpassen:** verander de getallen in `start.bat` (in seconden).
 
-See the README one folder up for setup.
+Zie de README een map hoger voor meer uitleg.

@@ -1,9 +1,9 @@
-# PS5 Checker – version B
+# PS5 Checker – versie B
 
-Checks every PS5 console in the shop once every 5 minutes.
+Checkt alle PS5-consoles in de winkel één keer per 5 minuten.
 
-**Start:** double-click `start.bat` and keep the console window open. Click the status page once to turn on sound.
+**Starten:** dubbelklik op `start.bat` en laat het consolevenster open staan. Klik één keer op de statuspagina om het geluid aan te zetten.
 
-**Change the timing:** edit `--interval 300` in `start.bat` (in seconds).
+**Tijd aanpassen:** verander `--interval 300` in `start.bat` (in seconden).
 
-See the README one folder up for setup.
+Zie de README een map hoger voor meer uitleg.
